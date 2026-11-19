@@ -1,0 +1,24 @@
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated database
+floodlens.db
+
+# Uploaded and processed images
+static/uploads/*
+static/results/*
+
+# YOLO model weights
+*.pt
+
+# Mac system files
+.DS_Store
+
+# Secrets
+.env

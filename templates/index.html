@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FloodLens | AI Waterlogging Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #142c46;
+        }
+
+        header {
+            background: #082c50;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header h1 {
+            font-size: 30px;
+        }
+
+        header p {
+            color: #a9d9f4;
+            margin-top: 5px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #075985, #0284c7);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .hero h2 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,
+                minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+        }
+
+        input[type=file] {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #94a3b8;
+            border-radius: 9px;
+            margin: 15px 0;
+        }
+
+        button {
+            background: #087db5;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #075985;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #087db5;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .risk {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .HIGH { color: #dc2626; }
+        .MEDIUM { color: #d97706; }
+        .LOW { color: #16a34a; }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .nav {
+            margin-top: 12px;
+        }
+
+        .nav a {
+            color: white;
+            margin-right: 20px;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header h1 { font-size: 24px; }
+            .hero h2 { font-size: 22px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌊 FloodLens</h1>
+    <p>Detect · Predict · Prevent</p>
+
+    <div class="nav">
+        <a href="/">Dashboard</a>
+        <a href="/history">Detection History</a>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h2>Tackling Waterlogging with Smart AI Vision</h2>
+        <p>
+            Upload a road image and let FloodLens analyze
+            possible water accumulation and detect vehicles.
+        </p>
+    </section>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if history is defined and history is not none %}
+    <section class="card">
+        <h3>📋 Detection History</h3>
+
+        {% for item in history %}
+        <p style="padding:12px 0;border-bottom:1px solid #eee">
+            {{ item['filename'] }} |
+            {{ item['risk_level'] }} |
+            Score: {{ item['risk_score'] }}% |
+            {{ item['created_at'] }}
+        </p>
+        {% else %}
+        <p>No detection history available yet.</p>
+        {% endfor %}
+    </section>
+    {% else %}
+
+    <section class="card">
+        <h3>📷 AI Image Analysis</h3>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            <label>Select a road or street image:</label>
+
+            <input type="file"
+                   name="image"
+                   accept="image/jpeg,image/png,image/webp"
+                   required>
+
+            <button type="submit">
+                🔍 Analyze with FloodLens AI
+            </button>
+
+        </form>
+    </section>
+
+    {% if result %}
+
+    <section class="card">
+        <h3>📊 AI Analysis Results</h3>
+
+        <div class="grid">
+
+            <div>
+                <p>Estimated water candidate coverage</p>
+                <p class="number">
+                    {{ result.water_ratio }}%
+                </p>
+            </div>
+
+            <div>
+                <p>Preliminary risk score</p>
+                <p class="number">
+                    {{ result.risk_score }}%
+                </p>
+            </div>
+
+            <div>
+                <p>Vehicles detected</p>
+                <p class="number">
+                    {{ result.vehicle_count }}
+                </p>
+            </div>
+
+        </div>
+
+        <p class="risk {{ result.risk_level }}">
+            Risk Level: {{ result.risk_level }}
+        </p>
+
+        <h3>Detected Vehicles</h3>
+
+        <p>
+            {{ result.vehicles | join(', ') if result.vehicles else 'No vehicles detected' }}
+        </p>
+
+        <h3 style="margin-top:20px">
+            Processed Image
+        </h3>
+
+        <img class="result-image"
+             src="{{ image_url }}"
+             alt="FloodLens AI analysis">
+
+        <p style="margin-top:15px;color:#64748b">
+            Blue overlay: candidate water regions.
+            Green boxes: detected vehicles.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+    <section class="grid">
+
+        <div class="card">
+            <h3>🤖 AI Vision</h3>
+            <p>YOLO-based object detection and experimental water-region estimation.</p>
+        </div>
+
+        <div class="card">
+            <h3>📈 Risk Analysis</h3>
+            <p>Preliminary risk scores from image analysis.</p>
+        </div>
+
+        <div class="card">
+            <h3>🔔 Early Alerts</h3>
+            <p>Risk classifications ready for integration with warning services.</p>
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    FloodLens Hackathon Prototype | Detect · Predict · Prevent
+    <br>
+    Experimental analysis only. Not an operational flood warning system.
+</footer>
+
+</body>
+</html>
